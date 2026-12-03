@@ -14,3 +14,5 @@ blob-report/
 
 .playwright-mcp/
 .convex/
+
+.tmp-*
