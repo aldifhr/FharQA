@@ -25,54 +25,35 @@ You are an expert QA automation engineer specializing in API testing using Playw
 
 ## Project Structure
 
+API specs run in the `api` project of the repo's single config. Match the existing files:
+
 ```
-tests/
+tests/e2e/
+  playwright.config.ts        # project "api": testDir ./api, baseURL QA_API_URL (default 4318)
   api/
-    auth/
-      auth-api.spec.ts
-    users/
-      users-api.spec.ts
-      users-crud.spec.ts
-    products/
-      products-api.spec.ts
-  fixtures/
-    api.fixture.ts
-    auth-api.fixture.ts
-  models/
-    user.model.ts
-    product.model.ts
-    api-response.model.ts
-  clients/
-    base-api-client.ts
-    users-api-client.ts
-    products-api-client.ts
-  utils/
-    api-helpers.ts
-    schema-validator.ts
-playwright.config.ts
+    health.spec.ts            # GET /health, GET /artifacts/
+    live.spec.ts              # /api/live/..., /live/...
 ```
+
+Add new specs as `tests/e2e/api/<area>.spec.ts`, importing `{ expect, test }` from `@playwright/test`. Introduce a client/model layer only when more than one spec needs it, and keep it beside the specs.
+
+Convex HTTP endpoints are **not** on the runner port. They live at the deployment site URL (`<deployment>.convex.site`, derived from `VITE_CONVEX_URL`). Pass that as its own env var when a test needs it; do not point `baseURL` at it.
 
 ## Configuration
 
 ```typescript
-import { defineConfig } from '@playwright/test';
+// tests/e2e/playwright.config.ts -- the "api" project as it exists today
+const apiURL = process.env.QA_API_URL ?? "http://localhost:4318";
 
-export default defineConfig({
-  testDir: './tests/api',
-  fullyParallel: true,
-  retries: process.env.CI ? 1 : 0,
-  reporter: [
-    ['html'],
-    ['json', { outputFile: 'test-results/api-results.json' }],
-  ],
-  use: {
-    baseURL: process.env.API_BASE_URL || 'http://localhost:3000/api',
-    extraHTTPHeaders: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    },
-  },
-});
+projects: [
+  { name: "api", testDir: "./api", use: { baseURL: apiURL } },
+],
+```
+
+Run only the API project:
+
+```bash
+pnpm test:e2e --project=api
 ```
 
 ## Response Models
@@ -537,7 +518,7 @@ test.describe.parallel('Isolated API tests', () => {
 ```typescript
 test('admin-only endpoint', async ({ playwright }) => {
   const adminContext = await playwright.request.newContext({
-    baseURL: 'http://localhost:3000/api',
+    baseURL: 'http://localhost:4318',
     extraHTTPHeaders: {
       Authorization: 'Bearer admin-token-here',
     },

@@ -929,6 +929,8 @@ export class LoadingAccessibilityChecker {
 
 ### Playwright Configuration for Loading State Testing
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 // playwright.config.ts
 import { defineConfig } from '@playwright/test';
@@ -938,7 +940,7 @@ export default defineConfig({
   timeout: 60000,
   retries: 1,
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173',
     screenshot: 'on',
     video: 'on-first-retry',
     trace: 'on-first-retry',

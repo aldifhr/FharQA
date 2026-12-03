@@ -722,6 +722,8 @@ test.describe('Concurrent Request Queue Testing', () => {
 
 ### Playwright Configuration for Race Condition Testing
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 import { defineConfig, devices } from '@playwright/test';
 
@@ -731,7 +733,7 @@ export default defineConfig({
   retries: 3,
   workers: 1,
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173',
     trace: 'on-first-retry',
     video: 'on-first-retry',
     actionTimeout: 10000,

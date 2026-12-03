@@ -444,7 +444,7 @@ for (const pagePath of PAGES_TO_CHECK) {
     consoleCollector,
   }) => {
     consoleCollector.setStep(`navigate to ${pagePath}`);
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173';
 
     await page.goto(`${baseUrl}${pagePath}`, { waitUntil: 'networkidle' });
 
@@ -476,7 +476,7 @@ test.describe('Interaction-Triggered Console Errors', () => {
     page,
     consoleCollector,
   }) => {
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173';
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
     const navLinks = await page.locator('nav a[href]').all();
@@ -507,7 +507,7 @@ test.describe('Interaction-Triggered Console Errors', () => {
     page,
     consoleCollector,
   }) => {
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173';
     await page.goto(`${baseUrl}/contact`, { waitUntil: 'networkidle' });
 
     consoleCollector.setStep('fill and submit contact form');
@@ -537,7 +537,7 @@ test.describe('Interaction-Triggered Console Errors', () => {
     page,
     consoleCollector,
   }) => {
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173';
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
     // Find and click buttons that might open modals
@@ -619,7 +619,7 @@ test.describe('Network Error Correlation', () => {
       });
     });
 
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173';
     consoleCollector.setStep('full page load with network monitoring');
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.waitForTimeout(3000);
@@ -717,6 +717,8 @@ export function saveErrorReport(report: ErrorReport, outputDir: string): void {
 
 ## Configuration
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 // playwright.config.ts
 import { defineConfig } from '@playwright/test';
@@ -732,7 +734,7 @@ export default defineConfig({
     ['list'],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173',
     trace: 'on-first-retry',
     video: 'on-first-retry',
   },
@@ -777,11 +779,11 @@ jobs:
       - name: Start application
         run: npm run start &
       - name: Wait for server
-        run: npx wait-on http://localhost:3000 --timeout 60000
+        run: npx wait-on http://localhost:5173 --timeout 60000
       - name: Run console error tests
         run: npx playwright test
         env:
-          BASE_URL: http://localhost:3000
+          PLAYWRIGHT_BASE_URL: http://localhost:5173
       - uses: actions/upload-artifact@v4
         if: always()
         with:

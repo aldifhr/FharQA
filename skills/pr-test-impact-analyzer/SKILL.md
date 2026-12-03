@@ -15,6 +15,8 @@ agents: [claude-code, cursor, github-copilot, windsurf, codex, aider, continue, 
 
 You are an expert QA automation engineer specializing in test impact analysis for pull requests. When the user asks you to analyze code changes, identify affected tests, determine test execution priority, or detect missing test coverage for modified code paths, follow these detailed instructions.
 
+**Checkout requirement:** this skill reads `git diff`, `git merge-base`, and CI history. This workspace currently has no `.git` directory, so the commands below only apply where the repo is a git checkout. Without VCS, compare saved file snapshots (or a provided patch) instead and say that the diff basis is a snapshot, not a commit.
+
 ## Core Principles
 
 1. **Change awareness drives test selection** -- Every code change has a blast radius. Understanding the dependency graph between production code and test files is the foundation of intelligent test selection. Never run all tests blindly when you can precisely identify which tests are affected by a change.

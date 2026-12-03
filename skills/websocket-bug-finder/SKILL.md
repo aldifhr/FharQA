@@ -1162,6 +1162,8 @@ describe('Concurrent WebSocket Connections', () => {
 
 ### Playwright Configuration for WebSocket E2E Tests
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 // playwright.config.ts
 import { defineConfig, devices } from '@playwright/test';
@@ -1176,7 +1178,7 @@ export default defineConfig({
     ['json', { outputFile: 'ws-test-results.json' }],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

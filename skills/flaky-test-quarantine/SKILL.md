@@ -377,6 +377,8 @@ export function getQuarantinedTestNames(): Set<string> {
 
 ### Playwright Quarantine Integration
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 // config/playwright.config.ts
 import { defineConfig, devices } from '@playwright/test';
@@ -408,7 +410,7 @@ export default defineConfig({
   timeout: 30000,
 
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? process.env.QA_BASE_URL ?? 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

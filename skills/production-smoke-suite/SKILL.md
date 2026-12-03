@@ -71,6 +71,8 @@ The `src/tests/` directory contains one file per critical path. The `src/helpers
 
 Smoke-specific Playwright configuration prioritizes speed, reliability, and minimal resource usage:
 
+_This repo has one config, `tests/e2e/playwright.config.ts`. Treat the example below as a project/section to add there, not a second config file._
+
 ```typescript
 import { defineConfig, devices } from '@playwright/test';
 
