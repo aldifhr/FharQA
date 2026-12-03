@@ -16,9 +16,9 @@ const convexUrl =
 if (!convexUrl) {
   container.innerHTML = `
     <div style="font-family:ui-sans-serif,system-ui;max-width:640px;margin:10vh auto;padding:32px;color:#e6edf3;background:#0b0f14;border:1px solid #23303c;border-radius:16px;line-height:1.6">
-      <h1 style="margin-top:0">Convex belum terhubung</h1>
-      <p>Jalankan <code style="background:#161d26;padding:2px 6px;border-radius:6px">npx convex dev</code> sekali di root repo untuk membuat deployment dev. CLI akan menulis <code style="background:#161d26;padding:2px 6px;border-radius:6px">VITE_CONVEX_URL</code> ke <code>.env.local</code>.</p>
-      <p>Lalu restart <code>pnpm dev:web</code>.</p>
+      <h1 style="margin-top:0">Convex is not connected</h1>
+      <p>Run <code style="background:#161d26;padding:2px 6px;border-radius:6px">npx convex dev</code> once at the repo root to create a dev deployment. The CLI writes <code style="background:#161d26;padding:2px 6px;border-radius:6px">VITE_CONVEX_URL</code> to <code>.env.local</code>.</p>
+      <p>Then restart <code>pnpm dev:web</code>.</p>
     </div>`;
 } else {
   const client = new ConvexReactClient(convexUrl);

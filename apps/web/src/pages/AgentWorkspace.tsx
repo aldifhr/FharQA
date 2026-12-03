@@ -1186,7 +1186,7 @@ export function AgentWorkspace({ sessionId }: { sessionId?: string } = {}) {
     const username = credIdentity.trim();
     const password = credPassword;
     if (!username || !password) {
-      setCredError("Isi kredensial dan password dulu.");
+      setCredError("Enter the credentials and password first.");
       return;
     }
     setCredBusy(true);

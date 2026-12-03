@@ -25,35 +25,41 @@ You are an expert QA automation engineer specializing in Playwright end-to-end t
 
 ## Project Structure
 
-Always organize Playwright projects with this structure:
+This repo already has a layout. Match it; do not reorganize the suite to fit a template.
+
+```
+tests/e2e/
+  playwright.config.ts
+  specs/                 # project "e2e", baseURL http://localhost:5173
+    analytics.spec.ts
+    environments.spec.ts
+    overview.spec.ts
+    ...
+  api/                   # project "api", baseURL http://localhost:4318
+    health.spec.ts
+    live.spec.ts
+  test-results/          # trace.zip, video, screenshots (retain-on-failure)
+  playwright-report/
+```
+
+- Specs import `{ expect, test }` from `@playwright/test` directly and use `getByTestId("page-<area>")` plus `getByRole(..., { exact: true })`.
+- There is no `pages/` or `fixtures/` layer. Add one only when a flow is reused across specs, and keep it next to the specs it serves.
+- Run with `pnpm test:e2e` (all), `--project=e2e`, `--project=api`, or `--grep "<title>"`.
+
+If you start a greenfield Playwright project elsewhere, the conventional layout is:
 
 ```
 tests/
-  e2e/
-    auth/
-      login.spec.ts
-      signup.spec.ts
-    dashboard/
-      dashboard.spec.ts
-    checkout/
-      cart.spec.ts
-      payment.spec.ts
-  fixtures/
-    auth.fixture.ts
-    db.fixture.ts
-  pages/
-    login.page.ts
-    dashboard.page.ts
-    base.page.ts
+  e2e/<area>/*.spec.ts
+  fixtures/*.fixture.ts
+  pages/*.page.ts
   utils/
-    test-data.ts
-    helpers.ts
 playwright.config.ts
 ```
 
 ## Page Object Model
 
-Always implement the Page Object Model (POM). Each page class encapsulates selectors and actions for a single page or component.
+Introduce a page object only for a flow that repeats across specs, and keep it beside those specs. Each page class encapsulates selectors and actions for a single page or component. Do not rewrite working flat specs just to adopt the pattern.
 
 ### Base Page Class
 
@@ -291,64 +297,35 @@ setup('authenticate', async ({ page }) => {
 
 ## Configuration Best Practices
 
-```typescript
-import { defineConfig, devices } from '@playwright/test';
+This repo's config (`tests/e2e/playwright.config.ts`) is the source of truth. The choices that matter, and why:
 
+```typescript
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: '.',                      // projects narrow the scope
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: [
-    ['html', { open: 'never' }],
-    ['json', { outputFile: 'test-results/results.json' }],
-    process.env.CI ? ['github'] : ['list'],
-  ],
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,   // containment, not a fix; see flaky-test-doctor
+  workers: process.env.CI ? 2 : undefined,
+  reporter: [['list'], ['html', { open: 'never' }]], // JSON via PLAYWRIGHT_JSON_OUTPUT_NAME
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? 'test-results',
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    actionTimeout: 10_000,
-    navigationTimeout: 30_000,
   },
   projects: [
-    { name: 'setup', testMatch: /.*\.setup\.ts/ },
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-      dependencies: ['setup'],
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-      dependencies: ['setup'],
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-      dependencies: ['setup'],
-    },
-    {
-      name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
-      dependencies: ['setup'],
-    },
-    {
-      name: 'mobile-safari',
-      use: { ...devices['iPhone 13'] },
-      dependencies: ['setup'],
-    },
+    { name: 'e2e', testDir: './specs', use: { ...devices['Desktop Chrome'], baseURL } },
+    { name: 'api', testDir: './api', use: { baseURL: apiURL } },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
 });
 ```
+
+- Base URL: `PLAYWRIGHT_BASE_URL` or `QA_BASE_URL`, default `http://localhost:5173`. API base: `QA_API_URL`, default `http://localhost:4318` (artifact server).
+- Chromium only is deliberate. Do not add browser projects the team does not run.
+- The config owns no `webServer`; start the stack with `pnpm dev` before running the suite.
+- JSON for tooling: `PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/pw-report.json pnpm test:e2e`.
 
 ## Handling Common Scenarios
 
@@ -540,10 +517,10 @@ Some behavior only exists mid-flight: toasts, optimistic rows, skeleton flashes,
 
 ## Debugging Tips
 
-- Run in headed mode: `npx playwright test --headed`
-- Run with UI mode: `npx playwright test --ui`
-- Debug a single test: `npx playwright test --debug tests/login.spec.ts`
-- Generate code: `npx playwright codegen https://example.com`
-- View trace: `npx playwright show-trace test-results/trace.zip`
+- Run in headed mode: `pnpm test:e2e --project=e2e --headed`
+- Run with UI mode: `pnpm test:e2e:ui`
+- Open the last HTML report: `pnpm test:e2e:report`
+- Debug a single test: `pnpm test:e2e --project=e2e --debug tests/e2e/specs/analytics.spec.ts`
+- View a trace: `npx playwright show-trace tests/e2e/test-results/<test>/trace.zip`
 - Use `test.only` to isolate a single test during development.
 - Use `await page.pause()` to pause execution and inspect the page.

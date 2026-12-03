@@ -1,36 +1,36 @@
 # QA Skills — fharQA
 
-Skill QA disimpan di dalam repo, bukan di config global provider. Agen wajib mengecek folder ini sebelum eksekusi (lihat `AGENTS.md`).
+QA skills are stored inside the repo, not in a global provider config. Agents must check this folder before executing (see `AGENTS.md`).
 
-Sumber: [qaskills.sh](https://qaskills.sh/skills). `spec-first-testing`, `qa-session-brief`, dan `bug-fix-verification` diadaptasi dari konsep [momentic-ai/skills](https://github.com/momentic-ai/skills) (metode, bukan CLI/MCP).
+Source: [qaskills.sh](https://qaskills.sh/skills). `spec-first-testing`, `qa-session-brief`, and `bug-fix-verification` are adapted from concepts in [momentic-ai/skills](https://github.com/momentic-ai/skills) (method, not CLI/MCP).
 
-| Skill | Kategori | Dipakai saat |
+| Skill | Category | Use when |
 | --- | --- | --- |
-| [playwright-e2e](./playwright-e2e/SKILL.md) | E2E | Menulis atau memperbaiki spec Playwright, POM, fixture, trace |
-| [playwright-api](./playwright-api/SKILL.md) | API | Menguji Convex HTTP dan artifact server dengan `APIRequestContext` |
-| [k6-performance](./k6-performance/SKILL.md) | Performance | Menulis skenario k6, threshold, custom metric |
-| [race-condition-finder](./race-condition-finder/SKILL.md) | Reliability | Runner claim/heartbeat, double submit, update realtime |
-| [retry-resilience-testing](./retry-resilience-testing/SKILL.md) | Reliability | Retry, timeout, circuit breaker, kegagalan proses/upload |
-| [websocket-bug-finder](./websocket-bug-finder/SKILL.md) | Realtime | Koneksi realtime Convex: reconnect, urutan pesan, heartbeat |
-| [console-error-hunter](./console-error-hunter/SKILL.md) | UI quality | Error dan warning console saat E2E |
-| [loading-state-tester](./loading-state-tester/SKILL.md) | UI quality | Skeleton, spinner, status parsial |
-| [accessibility-auditor](./accessibility-auditor/SKILL.md) | Accessibility | Audit WCAG 2.1 AA, axe-core, keyboard, focus |
-| [spec-first-testing](./spec-first-testing/SKILL.md) | Test design | Menulis spec gagal dulu, membuktikan expected failure, implementasi, verifikasi |
-| [qa-session-brief](./qa-session-brief/SKILL.md) | Test design | Brief sesi eksplorasi: target, scope, do-not, pass criteria, effort |
-| [flaky-test-doctor](./flaky-test-doctor/SKILL.md) | Test health | Diagnosis flaky test dari report, trace, rerun |
-| [flaky-test-quarantine](./flaky-test-quarantine/SKILL.md) | Test health | Karantina flaky, flakiness rate, retry backoff |
-| [bug-fix-verification](./bug-fix-verification/SKILL.md) | Test health | Verifikasi fix terhadap langkah reproduksi asli, pisahkan fixed vs verified |
-| [pr-test-impact-analyzer](./pr-test-impact-analyzer/SKILL.md) | Test selection | Git diff → spec terdampak, risk score, coverage gap |
-| [production-smoke-suite](./production-smoke-suite/SKILL.md) | E2E | Smoke pasca-deploy, health endpoint, critical path |
-| [prompt-testing](./prompt-testing/SKILL.md) | AI quality | Regression prompt QA agent, structured output, hallucination |
-| [ai-agent-eval](./ai-agent-eval/SKILL.md) | AI quality | Eval dataset, LLM-as-judge, multi-turn QA agent |
-| [test-reporting-dashboards](./test-reporting-dashboards/SKILL.md) | Reporting | Metrik, tren, deteksi flaky di dashboard |
+| [playwright-e2e](./playwright-e2e/SKILL.md) | E2E | Writing or fixing Playwright specs, POMs, fixtures, traces |
+| [playwright-api](./playwright-api/SKILL.md) | API | Testing Convex HTTP and artifact server endpoints with `APIRequestContext` |
+| [k6-performance](./k6-performance/SKILL.md) | Performance | Writing k6 scenarios, thresholds, custom metrics |
+| [race-condition-finder](./race-condition-finder/SKILL.md) | Reliability | Runner claim/heartbeat, double submit, realtime updates |
+| [retry-resilience-testing](./retry-resilience-testing/SKILL.md) | Reliability | Retries, timeouts, circuit breakers, process/upload failures |
+| [websocket-bug-finder](./websocket-bug-finder/SKILL.md) | Realtime | Convex realtime connections: reconnect, message ordering, heartbeat |
+| [console-error-hunter](./console-error-hunter/SKILL.md) | UI quality | Console errors and warnings during E2E |
+| [loading-state-tester](./loading-state-tester/SKILL.md) | UI quality | Skeletons, spinners, partial states |
+| [accessibility-auditor](./accessibility-auditor/SKILL.md) | Accessibility | Auditing WCAG 2.1 AA, axe-core, keyboard, focus |
+| [spec-first-testing](./spec-first-testing/SKILL.md) | Test design | Writing a failing spec first, proving the expected failure, implementing, verifying |
+| [qa-session-brief](./qa-session-brief/SKILL.md) | Test design | Briefing an exploratory session: target, scope, do-not, pass criteria, effort |
+| [flaky-test-doctor](./flaky-test-doctor/SKILL.md) | Test health | Diagnosing flaky tests from reports, traces, reruns |
+| [flaky-test-quarantine](./flaky-test-quarantine/SKILL.md) | Test health | Quarantining flaky tests, flakiness rate, retry backoff |
+| [bug-fix-verification](./bug-fix-verification/SKILL.md) | Test health | Verifying a fix against the original reproduction steps, separating fixed vs verified |
+| [pr-test-impact-analyzer](./pr-test-impact-analyzer/SKILL.md) | Test selection | Git diff → affected specs, risk score, coverage gaps |
+| [production-smoke-suite](./production-smoke-suite/SKILL.md) | E2E | Post-deploy smoke checks, health endpoints, critical paths |
+| [prompt-testing](./prompt-testing/SKILL.md) | AI quality | QA agent prompt regression, structured output, hallucination |
+| [ai-agent-eval](./ai-agent-eval/SKILL.md) | AI quality | Eval datasets, LLM-as-judge, multi-turn QA agents |
+| [test-reporting-dashboards](./test-reporting-dashboards/SKILL.md) | Reporting | Metrics, trends, flaky detection in dashboards |
 
-## Menambah atau update skill
+## Adding or updating skills
 
 ```bash
 npx @qaskills/cli add <slug> -d skills -y
 npx @qaskills/cli update
 ```
 
-Jangan install ke `.opencode`, `.claude`, `.agents`, atau folder config global.
+Do not install into `.opencode`, `.claude`, `.agents`, or any global config folder.

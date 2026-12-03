@@ -63,10 +63,11 @@ If the user did not choose, ask and wait. Do not silently default to the largest
 
 ## For FharQA Runs
 
-- Target a preview deployment or local dev server, never production, unless the brief says production read-only.
-- Use a dedicated Convex deployment for data-mutating runs. Note the deployment name in the brief.
-- Seed with the repo's fixtures or a script; never mutate fixture data other sessions depend on.
-- If the run needs the realtime features, say so; a session that never opens two clients cannot cover them.
+- Target a preview/staging URL or the local dev server (`pnpm dev`, web at `http://127.0.0.1:5173`), never production, unless the brief says production read-only.
+- Credentials come from the project's Convex **Environments** record (`QA_USERNAME`/`QA_PASSWORD`, `QA_BASIC_*`, `QA_AUTH_HEADERS`), not from the brief and not from chat. Note which environment is default for the project.
+- The runner must be up with a fresh heartbeat (`runnerStatus.lastSeen`) and the artifact server reachable at `http://localhost:4318`; a dead runner reads as "nothing happened" rather than a finding.
+- Seed demo data with `pnpm seed` (`convex run seed:seedDemo`). For data-mutating target runs, use a disposable target, not a shared staging database other sessions depend on.
+- The realtime dashboard is part of the product: a run that never has two clients or a live subscription cannot cover Convex update ordering. Say so if that coverage is out of scope.
 
 ## During the Session
 

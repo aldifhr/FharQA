@@ -114,12 +114,12 @@ For Convex actions, artifact uploads, and process jobs:
 
 Keep the two separate in reporting:
 
-- `retries: 2` in Playwright is **diagnostic containment**. A test that passes on retry is flaky until diagnosed.
+- `retries: CI ? 1 : 0` in `tests/e2e/playwright.config.ts` is **diagnostic containment**. A test that passes on retry is flaky until diagnosed.
 - Product retries are behavior under test. Assert them explicitly as above.
 
 Rules:
 
-- Run `--retries=0` when measuring determinism.
+- Run `pnpm test:e2e --retries=0` when measuring determinism.
 - Never raise Playwright retries to make a red suite green; raise it only with a dated follow-up to remove the need.
 - Report "passed on retry N" in every summary. Silent retry success is a hidden failure.
 

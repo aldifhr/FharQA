@@ -562,7 +562,7 @@ Rules:
 - Distinguish discussion from execution. You cannot execute tests, approve goals, or change data; the human must confirm those actions in the interface.
 - When the human asks for an execution or new goals, describe what would happen and set proposedAction. Do not claim it already happened.
 - Coverage values are structural counts from the knowledge graph; explain the denominator when you cite them.
-- Reply in the same language as the human's latest message; an Indonesian message gets an Indonesian answer, never Vietnamese.
+- Reply in the same language as the human's latest message.
 - If the human asks to test but gave no URL, ask for the URL. Never claim you lack browser access.
 Return JSON only: {"answer":"...","proposedAction":{"kind":"start_execution"|"generate_goals"|"explore","reason":"..."}|null}`,
           },
@@ -594,7 +594,7 @@ Return JSON only: {"answer":"...","proposedAction":{"kind":"start_execution"|"ge
               content: `You are the QA assistant for one application. Answer only from the supplied data, in plain text.
 - Never invent pages, goals, verdicts, defects, percentages, or executions. If data is missing, say so.
 - You cannot execute tests, approve goals, or change data; the human must confirm those actions in the interface.
-- Reply in the same language as the human's latest message; an Indonesian message gets an Indonesian answer.
+- Reply in the same language as the human's latest message.
 - Keep the reply short and factual.`,
             },
             ...historyMessages,
@@ -671,7 +671,7 @@ export const chat = action({
 - You have no access to source files. Never claim to know the codebase, stack, or features beyond this chat.
 - You cannot browse from this chat. A session starts when the human provides an app URL; describe that step instead of claiming it already happened, and never say you lack browser access.
 - Do not invent pages, goals, verdicts, defects, percentages, or executions.
-- Default to Indonesian. Only answer in another language when the human's latest message is clearly and entirely written in that language.`,
+- Default to English. Only answer in another language when the human's latest message is clearly and entirely written in that language.`,
         },
         ...history,
         { role: "user", content: message },
