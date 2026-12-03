@@ -1,0 +1,29 @@
+{
+  "name": "fharqa",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "dev": "concurrently -k -n convex,web,runner -c magenta,cyan,green \"pnpm dev:convex\" \"pnpm dev:web\" \"pnpm dev:runner\"",
+    "dev:convex": "convex dev",
+    "dev:web": "pnpm --filter @fharqa/web dev",
+    "dev:runner": "pnpm --filter @fharqa/runner dev",
+    "build": "pnpm --filter @fharqa/web build && pnpm --filter @fharqa/runner typecheck",
+    "typecheck": "tsc -p convex/tsconfig.json --noEmit && pnpm --filter @fharqa/web typecheck && pnpm --filter @fharqa/runner typecheck",
+    "codegen": "convex codegen",
+    "artifacts:prune": "pnpm --filter @fharqa/runner run prune",
+    "seed": "convex run seed:seedDemo",
+    "setup:mcp": "node scripts/setup-mcp.mjs",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:e2e:ui": "playwright test --config tests/e2e/playwright.config.ts --ui",
+    "test:e2e:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "convex": "^1.51.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
