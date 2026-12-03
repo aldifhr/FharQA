@@ -47,33 +47,37 @@ If no test is affected, stop and say why. A feature with no test delta is either
 Write the spec so it fails for the intended reason. Keep one changed contract per focused spec.
 
 ```typescript
-test('keeps the shipping method after payment returns', async ({ page }) => {
-  await page.goto('/checkout?method=express');
-  await page.getByRole('button', { name: 'Pay' }).click();
-  await page.getByRole('button', { name: 'Return to merchant' }).click();
+// tests/e2e/specs/checkout.spec.ts
+test.describe('Checkout', () => {
+  test('keeps the shipping method after payment returns', async ({ page }) => {
+    await page.goto('/checkout?method=express');
+    await page.getByRole('button', { name: 'Pay', exact: true }).click();
+    await page.getByRole('button', { name: 'Return to merchant' }).click();
 
-  // The contract: the choice survives the round trip.
-  await expect(page.getByRole('radio', { name: 'Express' })).toBeChecked();
-  await expect(page.getByTestId('order-total')).toHaveText('$42.00');
+    // The contract: the choice survives the round trip.
+    await expect(page.getByRole('radio', { name: 'Express' })).toBeChecked();
+    await expect(page.getByTestId('order-total')).toHaveText('$42.00');
+  });
 });
 ```
 
 Rules for the expectation:
 
 - Assert the user-visible contract, not the implementation. No "the reducer was called".
-- One behavior per test; setup goes in fixtures or a helper.
+- One behavior per test. Setup lives in `test.beforeEach` or a helper function; this repo has no page-object layer, so do not invent one for a single spec.
 - Use web-first assertions. No `waitForTimeout`, no retry-until-green loops.
 - Name the test after the contract so a failure reads as a broken promise.
+- Data-dependent specs seed first (`pnpm seed`), and must not depend on records another spec mutated.
 
 ### 4. Prove the expected failure
 
 Run the new spec against the current code and confirm it fails **on the assertion you intended**, not on a selector, login, or seed error.
 
 ```bash
-pnpm test:e2e --grep "keeps the shipping method"
+pnpm test:e2e --project=e2e --grep "keeps the shipping method"
 ```
 
-Record the failure output in the PR or task. This is the evidence that the spec is real.
+Save the failing output as evidence (task comment or a file under `tests/e2e/test-results/`). This is the proof that the spec is real, and it is what makes the later pass meaningful.
 
 A failure on setup is not an expected failure. Fix the setup first. If the environment is blocked (no account, no seed, no service), report the blocker and stop; do not disable the test and call the spec done.
 
@@ -86,7 +90,7 @@ Change the product, not the expectation. If the requirement changes mid-implemen
 Run the smallest affected set, plus the spec's nearest neighbor so shared setup is exercised.
 
 ```bash
-pnpm test:e2e --grep "shipping|checkout"
+pnpm test:e2e --project=e2e --grep "shipping|checkout"
 ```
 
 Then run the repo checks:

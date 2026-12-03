@@ -28,7 +28,7 @@ Keep these separate in every report:
 
 | State | Meaning | Evidence required |
 | --- | --- | --- |
-| **Fix landed** | Code merged or deployed | PR/commit link |
+| **Fix landed** | Code merged or deployed | PR/commit link (or the diff, when there is no VCS) |
 | **Verified** | Original steps re-run and passing | New run with before/after evidence |
 
 `FIXED` without a recheck is a claim. Never let a dashboard, a green CI run on a different test, or a code review substitute for the recheck.
@@ -40,16 +40,18 @@ Keep these separate in every report:
 Before touching code, save the evidence that defines the bug:
 
 ```bash
-pnpm test:e2e --grep "<bug spec>" --reporter=json > baseline.json
-mkdir -p test-results/baseline && cp -r test-results/* test-results/baseline/
+PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/baseline.json \
+  pnpm test:e2e --project=e2e --grep "<bug spec>" --retries=0
+mkdir -p tests/e2e/test-results-baseline
+cp -r tests/e2e/test-results/* tests/e2e/test-results-baseline/
 ```
 
 Record:
 
 - Exact reproduction steps (or the failing spec path and test title)
-- Environment: deployment, branch, commit, account, data seed
+- Environment: target URL, app build/deployment, account, data seed, runner host
 - Expected vs actual
-- The artifact that shows it (trace, video, screenshot, log)
+- The artifact that shows it (trace, video, screenshot, log under `tests/e2e/test-results`)
 
 Without a baseline, "it works now" is unverifiable. If the finding lacks reproduction steps, recover them before fixing, or mark the verification blocked.
 
@@ -58,17 +60,22 @@ Without a baseline, "it works now" is unverifiable. If the finding lacks reprodu
 Run the original steps against the current build. Confirm the bug still exists and fails for the same reason. A bug that no longer reproduces may have been fixed by another change or may be flaky; both change the response.
 
 ```bash
-pnpm test:e2e --retries=0 --grep "<bug spec>"
+pnpm test:e2e --project=e2e --retries=0 --grep "<bug spec>"
 ```
 
 `--retries=0` matters: a retry that masks the failure hides whether the fix was needed.
 
 ### 3. Fix in isolation
 
-Do the fix in a worktree or branch, not in the running target.
+Do the fix away from the running target, and keep the pre-fix files for comparison.
 
 ```bash
+# With version control
 git worktree add ../fharQA-fix-<ticket> -b fix/<ticket>
+
+# No VCS (this workspace currently has no .git): snapshot before editing
+mkdir -p ../fharQA-baseline-<ticket>
+cp -r apps convex tests ../fharQA-baseline-<ticket>/
 ```
 
 While the original reproduction may still be running, do not hot-reload, restart, redeploy, or mutate shared data on the target. A moving target invalidates both the baseline and the recheck.
@@ -81,15 +88,15 @@ When the bug involves timing, retries, or shared state, verify the failure path 
 
 - The original failing input now succeeds.
 - The adjacent failure case still fails correctly (you did not buy a pass by removing validation).
-- The regression spec, if one was added, fails on the pre-fix commit and passes on the fix.
+- The regression spec, if one was added, fails against the saved baseline files and passes on the fix.
 
 ### 5. Recheck the original steps
 
 Run exactly the baseline steps against the fixed build. Same account, same data seed, same environment assumptions.
 
 ```bash
-pnpm test:e2e --retries=0 --grep "<bug spec>"
-pnpm test:e2e --grep "<nearest neighbor>"
+pnpm test:e2e --project=e2e --retries=0 --grep "<bug spec>"
+pnpm test:e2e --project=e2e --grep "<nearest neighbor>"
 ```
 
 Compare against the baseline artifact. A pass on a different test, a different flow, or a green build is not the recheck.
@@ -110,9 +117,9 @@ Do not close a finding because the recheck could not run. "Blocked" is its own o
 ```markdown
 ## Verification: <finding title>
 
-Fix: <PR link> / <commit sha>
-Baseline: <run id or artifact path>, reproduced at <commit>
-Recheck: <run id or artifact path>, passed at <commit>
+Fix: <PR link, commit, or diff>
+Baseline: <run id or artifact path>, reproduced against <build>
+Recheck: <run id or artifact path>, passed against <build>
 Steps: <the original steps, unchanged>
 Adjacent cases: <what else was checked>
 Verdict: Verified fixed
